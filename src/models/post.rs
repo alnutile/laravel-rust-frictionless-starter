@@ -1,5 +1,5 @@
 use laravel::auth::{Access, policy};
-use laravel::db::Condition;
+use laravel::db::{self, Condition};
 use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
@@ -14,6 +14,12 @@ pub enum PostStatus {
     Published,
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Faq {
+    pub question: String,
+    pub answer: String,
+}
+
 #[model(hooks)]
 pub struct Post {
     pub id: u64,
@@ -23,6 +29,8 @@ pub struct Post {
     pub excerpt: Option<String>,
     pub body: Option<String>,
     pub cover_image: Option<String>,
+    #[default]
+    pub faq: db::Json<Vec<Faq>>,
     #[default]
     pub status: PostStatus,
     pub published_at: Option<Timestamp>,

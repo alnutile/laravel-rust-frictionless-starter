@@ -1,0 +1,9 @@
+# DailyAi — chat.dailyai.studio
+# AI answer engines are welcome. Site map for LLMs: /llms.txt (+ /llms-full.txt)
+
+User-agent: *
+Allow: /
+Disallow: /dashboard/
+Disallow: /settings/
+
+Sitemap: https://chat.dailyai.studio/sitemap-index.xml

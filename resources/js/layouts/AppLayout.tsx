@@ -19,6 +19,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <Link href="/" className="nav-link">
                             Home
                         </Link>
+                        <Link href="/about" className="nav-link">
+                            About
+                        </Link>
+                        <Link href="/faq" className="nav-link">
+                            FAQ
+                        </Link>
                         {auth.user ? (
                             <>
                                 <Link href="/dashboard/posts" className="nav-link">

@@ -29,6 +29,12 @@ pub fn configure() -> ApplicationBuilder {
         .with_middleware(|middleware, _| {
             // Railway's edge proxy is the only way in, so trust whichever proxy calls us...
             middleware.trust_proxies(["*"]);
+            middleware.trust_hosts([
+                "chat.dailyai.studio",
+                "dailyai.studio",
+                "www.dailyai.studio",
+                "web-production-27d3a2f2.up.railway.app",
+            ]);
 
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
