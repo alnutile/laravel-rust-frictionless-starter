@@ -1,5 +1,10 @@
 import { useRef, useState } from 'react';
 
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+
 import UploadButton from './UploadButton';
 
 interface Props {
@@ -14,8 +19,6 @@ interface Props {
     tags?: string;
     uploadsEnabled: boolean;
 }
-
-const input = 'rounded-md border border-stone-300 px-3 py-2';
 
 export default function PostFields({ errors, post, tags, uploadsEnabled }: Props) {
     const body = useRef<HTMLTextAreaElement>(null);
@@ -41,55 +44,74 @@ export default function PostFields({ errors, post, tags, uploadsEnabled }: Props
                     Image uploads are off until a storage bucket is configured. You can still paste image URLs.
                 </p>
             )}
-            <label className="flex flex-col gap-1 text-sm">
-                Title
-                <input name="title" defaultValue={post?.title} className={input} />
-                {errors.title && <span className="text-red-600">{errors.title}</span>}
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-                Excerpt
-                <textarea name="excerpt" rows={2} defaultValue={post?.excerpt ?? ''} className={input} />
-                {errors.excerpt && <span className="text-red-600">{errors.excerpt}</span>}
-            </label>
-            <div className="flex flex-col gap-1 text-sm">
-                <label htmlFor="cover_image">Cover image URL</label>
+            <div className="flex flex-col gap-2">
+                <Label htmlFor="title">Title</Label>
+                <Input
+                    id="title"
+                    name="title"
+                    defaultValue={post?.title}
+                    aria-invalid={errors.title ? true : undefined}
+                />
+                {errors.title && <span className="text-sm text-destructive">{errors.title}</span>}
+            </div>
+            <div className="flex flex-col gap-2">
+                <Label htmlFor="excerpt">Excerpt</Label>
+                <Textarea
+                    id="excerpt"
+                    name="excerpt"
+                    rows={2}
+                    defaultValue={post?.excerpt ?? ''}
+                    aria-invalid={errors.excerpt ? true : undefined}
+                />
+                {errors.excerpt && <span className="text-sm text-destructive">{errors.excerpt}</span>}
+            </div>
+            <div className="flex flex-col gap-2">
+                <Label htmlFor="cover_image">Cover image URL</Label>
                 <div className="flex flex-wrap items-center gap-2">
-                    <input
+                    <Input
                         id="cover_image"
                         name="cover_image"
                         value={coverImage}
-                        onChange={(event) => setCoverImage(event.target.value)}
-                        className={`${input} flex-1`}
+                        onValueChange={setCoverImage}
+                        className="flex-1"
+                        aria-invalid={errors.cover_image ? true : undefined}
                     />
                     {uploadsEnabled && <UploadButton label="Upload cover" onUploaded={setCoverImage} />}
                 </div>
-                {coverImage && <img src={coverImage} alt="Cover preview" className="mt-2 max-h-48 self-start" />}
-                {errors.cover_image && <span className="text-red-600">{errors.cover_image}</span>}
+                {coverImage && (
+                    <img
+                        src={coverImage}
+                        alt="Cover preview"
+                        className="mt-2 max-h-48 self-start border-2 border-ink"
+                    />
+                )}
+                {errors.cover_image && <span className="text-sm text-destructive">{errors.cover_image}</span>}
             </div>
-            <div className="flex flex-col gap-1 text-sm">
+            <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                    <label htmlFor="body">Body (markdown)</label>
+                    <Label htmlFor="body">Body (markdown)</Label>
                     {uploadsEnabled && <UploadButton label="Insert image" onUploaded={insertImage} />}
                 </div>
-                <textarea
+                <Textarea
                     id="body"
                     ref={body}
                     name="body"
                     rows={12}
                     defaultValue={post?.body ?? ''}
-                    className={input}
+                    className="field-sizing-fixed font-mono"
+                    aria-invalid={errors.body ? true : undefined}
                 />
-                {errors.body && <span className="text-red-600">{errors.body}</span>}
+                {errors.body && <span className="text-sm text-destructive">{errors.body}</span>}
             </div>
-            <label className="flex flex-col gap-1 text-sm">
-                Tags (comma separated — leave empty and the AI will tag the post)
-                <input name="tags" defaultValue={tags} className={input} />
-                {errors.tags && <span className="text-red-600">{errors.tags}</span>}
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="ready_for_ai" value="1" defaultChecked={post?.ready_for_ai} />
-                Ready for AI — the scheduled sweep expands this draft&apos;s body
-            </label>
+            <div className="flex flex-col gap-2">
+                <Label htmlFor="tags">Tags (comma separated — leave empty and the AI will tag the post)</Label>
+                <Input id="tags" name="tags" defaultValue={tags} aria-invalid={errors.tags ? true : undefined} />
+                {errors.tags && <span className="text-sm text-destructive">{errors.tags}</span>}
+            </div>
+            <div className="flex items-center gap-2">
+                <Checkbox id="ready_for_ai" name="ready_for_ai" value="1" defaultChecked={post?.ready_for_ai} />
+                <Label htmlFor="ready_for_ai">Ready for AI — the scheduled sweep expands this draft&apos;s body</Label>
+            </div>
         </>
     );
 }

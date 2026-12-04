@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
+
 interface Props {
     label: string;
     onUploaded: (url: string) => void;
 }
-
-const button = 'rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-100 disabled:opacity-50';
 
 function xsrfToken(): string {
     const cookie = document.cookie.split('; ').find((entry) => entry.startsWith('XSRF-TOKEN='));
@@ -66,10 +66,16 @@ export default function UploadButton({ label, onUploaded }: Props) {
                 className="hidden"
                 onChange={(event) => handleChange(event.target.files?.[0])}
             />
-            <button type="button" disabled={uploading} onClick={() => input.current?.click()} className={button}>
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => input.current?.click()}
+            >
                 {uploading ? 'Uploading…' : label}
-            </button>
-            {error && <span className="text-sm text-red-600">{error}</span>}
+            </Button>
+            {error && <span className="text-sm text-destructive">{error}</span>}
         </span>
     );
 }

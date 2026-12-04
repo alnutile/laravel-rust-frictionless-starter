@@ -1,4 +1,17 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, router } from '@inertiajs/react';
+
+import {
+    AlertDialog,
+    AlertDialogClose,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import AppLayout from '../../../layouts/AppLayout';
 import PostFields from '../../../components/PostFields';
@@ -19,7 +32,7 @@ interface Props {
     uploads_enabled: boolean;
 }
 
-const secondary = 'rounded-md border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-100';
+const secondary = buttonVariants({ variant: 'outline' });
 
 export default function Edit({ post, tags, uploads_enabled }: Props) {
     const isDraft = post.status === 'draft';
@@ -30,7 +43,7 @@ export default function Edit({ post, tags, uploads_enabled }: Props) {
             <Head title={`Edit ${post.title}`} />
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <h1 className="font-serif text-4xl">Edit post</h1>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-3">
                     <Link href={`/posts/${post.slug}`} className={secondary}>
                         {isDraft ? 'Preview' : 'View'}
                     </Link>
@@ -49,7 +62,7 @@ export default function Edit({ post, tags, uploads_enabled }: Props) {
                     </Link>
                 </div>
             </div>
-            {post.ai_tagged_at && <p className="mb-4 text-xs text-stone-500">Tags suggested by the AI.</p>}
+            {post.ai_tagged_at && <p className="mb-4 text-xs text-muted-foreground">Tags suggested by the AI.</p>}
             <Form
                 key={post.body ?? ''}
                 action={`/dashboard/posts/${post.id}`}
@@ -60,21 +73,34 @@ export default function Edit({ post, tags, uploads_enabled }: Props) {
                     <>
                         <PostFields errors={errors} post={post} tags={tags} uploadsEnabled={uploads_enabled} />
                         <div className="flex items-center justify-between">
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md bg-stone-900 px-4 py-2 text-white disabled:opacity-50"
-                            >
+                            <Button type="submit" disabled={processing}>
                                 Save
-                            </button>
-                            <Link
-                                href={`/dashboard/posts/${post.id}`}
-                                method="delete"
-                                as="button"
-                                className="text-sm text-red-700 hover:underline"
-                            >
-                                Delete post
-                            </Link>
+                            </Button>
+                            <AlertDialog>
+                                <AlertDialogTrigger
+                                    className={cn(buttonVariants({ variant: 'link' }), 'text-destructive')}
+                                >
+                                    Delete post
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Delete this post?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            &ldquo;{post.title}&rdquo; will be removed from the blog and your dashboard.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogClose className={secondary}>Cancel</AlertDialogClose>
+                                        <AlertDialogClose
+                                            value="confirm"
+                                            className={buttonVariants({ variant: 'destructive' })}
+                                            onClick={() => router.delete(`/dashboard/posts/${post.id}`)}
+                                        >
+                                            Delete post
+                                        </AlertDialogClose>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
                         </div>
                     </>
                 )}

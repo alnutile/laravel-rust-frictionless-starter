@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 
+import { Badge } from '@/components/ui/badge';
+
 import AppLayout from '../../layouts/AppLayout';
 
 interface Faq {
@@ -33,9 +35,9 @@ export default function Index({ groups }: Props) {
             </Head>
             <div className="mx-auto max-w-3xl">
                 <header className="mb-12">
-                    <span className="tag tag--primary">// FAQ</span>
+                    <Badge>// FAQ</Badge>
                     <h1 className="mt-4 mb-4 text-5xl">Frequently asked questions</h1>
-                    <p className="text-xl text-muted">
+                    <p className="text-xl text-muted-foreground">
                         {faqs.length} straight answers about AI, no-code, and automation — for the rest of us. Each one
                         is pulled from a full guide on the blog, linked below.
                     </p>

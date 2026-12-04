@@ -1,5 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 
+import { Button } from '@/components/ui/button';
+
 import AppLayout from '../../../layouts/AppLayout';
 import PostFields from '../../../components/PostFields';
 
@@ -12,13 +14,9 @@ export default function Create({ uploads_enabled }: { uploads_enabled: boolean }
                 {({ errors, processing }) => (
                     <>
                         <PostFields errors={errors} uploadsEnabled={uploads_enabled} />
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="self-start rounded-md bg-stone-900 px-4 py-2 text-white disabled:opacity-50"
-                        >
+                        <Button type="submit" disabled={processing} className="self-start">
                             Save draft
-                        </button>
+                        </Button>
                     </>
                 )}
             </Form>
