@@ -116,6 +116,18 @@ Note that **Redeploy** in Railway reuses the previous deployment's settings. A c
 
 **This is a clearly labelled, public demo password.** It exists only because this deployment is a demo. In any real environment, set a different `DEMO_PASSWORD` before seeding, or don't run the demo seeder.
 
+## Importing the blog into production
+
+The importer needs only a local checkout and a database connection; production never fetches GitHub. Run it from a workstation against Railway's public Postgres URL:
+
+```shell
+git clone --depth 1 https://github.com/alnutile/astro-and-zapier-chat /tmp/blog
+DATABASE_URL="$(railway variables --service Postgres --kv | sed -n 's/^DATABASE_PUBLIC_URL=//p')" \
+  cargo run --release -- blog:import /tmp/blog
+```
+
+It upserts by slug, so re-running it after new posts land in the source repo is safe. Images are not part of the import: they ship in the image from `public/images`.
+
 ## Day-to-day
 
 - **Deploy:** merge a green pull request to `main`.

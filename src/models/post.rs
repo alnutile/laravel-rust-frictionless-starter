@@ -22,6 +22,7 @@ pub struct Post {
     pub slug: String,
     pub excerpt: Option<String>,
     pub body: Option<String>,
+    pub cover_image: Option<String>,
     #[default]
     pub status: PostStatus,
     pub published_at: Option<Timestamp>,

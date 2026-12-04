@@ -1,29 +1,15 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::actions;
+use crate::actions::blog::AUTHOR_EMAIL;
 use crate::config::services::Demo;
-use crate::models::{Post, Tag, User};
+use crate::models::{Post, User};
 
-const PUBLISHED: &[(&str, &str, &str, &[&str])] = &[
-    (
-        "Tests are the contract",
-        "Every behaviour in this starter ships with a test that proves it.",
-        "A feature is done when a test says so. The suite runs on every push, and nothing merges to main until it is green.\n\nThat rule is what lets an AI pair, or a new teammate, change code with confidence.",
-        &["testing", "principles"],
-    ),
-    (
-        "Expand, then contract",
-        "Zero-downtime migrations add before they remove.",
-        "Add the new column, deploy code that writes both, backfill, switch reads, and only then drop the old column in a later release.\n\nEach step is safe to deploy on its own, so the running app never sees a schema it does not understand.",
-        &["migrations", "deploys"],
-    ),
-    (
-        "Branch, pull request, green, merge, deploy",
-        "Main is always deployable because nobody pushes to it directly.",
-        "Work happens on a branch. The pull request runs the same checks as production: formatting, lint, tests, and the frontend build.\n\nMerging to main is the deploy button.",
-        &[],
-    ),
+const RETIRED_DEMO_POSTS: &[&str] = &[
+    "Tests are the contract",
+    "Expand, then contract",
+    "Branch, pull request, green, merge, deploy",
+    "Queues keep requests fast",
 ];
 
 #[seeder(default, without_events)]
@@ -38,7 +24,7 @@ pub async fn demo() -> laravel::Result<()> {
     };
 
     let author = User::first_or_create(
-        User::email.eq("demo@example.com"),
+        User::email.eq(AUTHOR_EMAIL),
         create!(User {
             name: "Demo Author",
             password,
@@ -48,36 +34,11 @@ pub async fn demo() -> laravel::Result<()> {
     )
     .await?;
 
-    for (title, excerpt, body, tags) in PUBLISHED {
-        if Post::query().filter(Post::title.eq(*title)).exists().await? {
-            continue;
-        }
-
-        let mut post = create!(Post {
-            user: &author,
-            title: *title,
-            excerpt: *excerpt,
-            body: *body
-        })
+    // The blog now comes from `blog:import`, so the placeholder posts the first release seeded are removed...
+    Post::query()
+        .filter(Post::user_id.eq(author.id) & Post::title.is_in(RETIRED_DEMO_POSTS.to_vec()))
+        .delete()
         .await?;
-        actions::posts::publish(&mut post).await?;
-
-        for name in *tags {
-            post.tags().attach(&Tag::named(name).await?).await?;
-        }
-    }
-
-    let draft = "Queues keep requests fast";
-
-    if !Post::query().filter(Post::title.eq(draft)).exists().await? {
-        create!(Post {
-            user: &author,
-            title: draft,
-            excerpt: "Slow work belongs on a worker, not in the request.",
-            ready_for_ai: true,
-        })
-        .await?;
-    }
 
     Ok(())
 }

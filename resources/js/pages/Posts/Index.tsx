@@ -8,8 +8,9 @@ interface PostCard {
     title: string;
     slug: string;
     excerpt: string | null;
+    cover_image: string | null;
     published_at: string | null;
-    author: string;
+    published_on: string | null;
     tags: Tag[];
 }
 
@@ -19,41 +20,98 @@ interface Props {
     filters: { tag: string | null };
 }
 
+const PLACEHOLDER = '/images/post-default.svg';
+
 export default function Index({ posts, tags, filters }: Props) {
     return (
         <AppLayout>
-            <Head title="Posts" />
-            <div className="mb-8 flex flex-col gap-3">
-                <h1 className="font-serif text-4xl">Latest posts</h1>
-                {filters.tag && (
-                    <p className="text-sm text-stone-600">
-                        Tagged <strong>{filters.tag}</strong> ·{' '}
-                        <Link href="/" className="underline">
-                            clear
+            <Head title="Home" />
+            <section className="py-12 md:py-16">
+                <span className="tag tag--primary">// AI &amp; No-Code</span>
+                <h1 className="mt-6 mb-6 text-5xl leading-[1.05] font-bold tracking-[-0.03em] md:text-7xl">
+                    Welcome to <span className="text-primary">DailyAi.</span>
+                </h1>
+                <p className="max-w-2xl text-xl text-muted md:text-2xl">
+                    Blog posts about how you can start using AI today — practical workflows for the rest of us.
+                </p>
+            </section>
+
+            <section className="mb-24">
+                <div className="mb-8 flex items-baseline justify-between border-b-[3px] border-ink pb-4">
+                    <h2 className="text-2xl font-bold tracking-tight uppercase md:text-3xl">
+                        {filters.tag ? `Tagged ${filters.tag}` : 'Latest Entries'}
+                    </h2>
+                    {filters.tag && (
+                        <Link
+                            href="/"
+                            className="font-sans text-sm font-semibold tracking-widest text-primary uppercase"
+                        >
+                            View all →
                         </Link>
-                    </p>
+                    )}
+                </div>
+                {!filters.tag && (
+                    <div className="mb-10">
+                        <TagList tags={tags} />
+                    </div>
                 )}
-                <TagList tags={tags} />
-            </div>
-            {posts.length === 0 ? (
-                <p className="text-stone-600">No posts yet.</p>
-            ) : (
-                <ul className="flex flex-col gap-8">
-                    {posts.map((post) => (
-                        <li key={post.slug} className="flex flex-col gap-2">
-                            <Link href={`/posts/${post.slug}`} className="font-serif text-2xl hover:underline">
+                {posts.length === 0 ? (
+                    <p className="py-8 text-center text-muted">No posts found.</p>
+                ) : (
+                    <div role="feed" className="flex flex-col gap-8">
+                        {posts.map((post) => (
+                            <PostCardItem key={post.slug} post={post} />
+                        ))}
+                    </div>
+                )}
+            </section>
+        </AppLayout>
+    );
+}
+
+function PostCardItem({ post }: { post: PostCard }) {
+    const href = `/posts/${post.slug}`;
+
+    return (
+        <article className="brutal-card">
+            <div className="flex flex-col sm:flex-row">
+                <Link
+                    href={href}
+                    className="block aspect-square shrink-0 overflow-hidden border-ink bg-surface-container max-sm:border-b-[3px] sm:aspect-auto sm:w-[180px] sm:border-r-[3px]"
+                    aria-label={`View ${post.title}`}
+                >
+                    <img
+                        src={post.cover_image ?? PLACEHOLDER}
+                        alt={post.cover_image ? `Preview image for ${post.title}` : 'DailyAi default cover'}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                        width={180}
+                        height={180}
+                    />
+                </Link>
+                <div className="flex-1 p-6">
+                    <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                        <h2 className="text-2xl leading-tight font-bold md:text-3xl">
+                            <Link href={href} className="hover:text-primary hover:underline">
                                 {post.title}
                             </Link>
-                            <p className="text-xs text-stone-500">
-                                {post.author}
-                                {post.published_at && ` · ${new Date(post.published_at).toLocaleDateString()}`}
-                            </p>
-                            {post.excerpt && <p className="text-stone-700">{post.excerpt}</p>}
-                            <TagList tags={post.tags} />
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </AppLayout>
+                        </h2>
+                        {post.published_on && post.published_at && (
+                            <time
+                                dateTime={post.published_at}
+                                className="shrink-0 font-sans text-xs tracking-widest text-muted uppercase"
+                            >
+                                {post.published_on}
+                            </time>
+                        )}
+                    </div>
+                    {post.excerpt && <p className="mb-3 text-muted">{post.excerpt}</p>}
+                    <Link href={href} className="font-sans text-sm font-semibold tracking-wider text-primary uppercase">
+                        Read post →
+                    </Link>
+                </div>
+            </div>
+        </article>
     );
 }

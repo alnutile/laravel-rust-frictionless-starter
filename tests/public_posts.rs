@@ -116,3 +116,75 @@ async fn authors_can_preview_their_own_drafts(app: Application) -> laravel::Resu
 async fn unknown_slugs_are_not_found(app: Application) {
     app.get("/posts/does-not-exist").await.assert_not_found();
 }
+
+#[laravel::test]
+async fn post_bodies_render_markdown_to_html(app: Application) -> laravel::Result<()> {
+    let body = "## Getting started\n\nSome **bold** text.\n\n```rust\nfn main() {}\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n<script>alert(1)</script>\n";
+    let post = create!(Post::factory().published() { body }).await?;
+
+    app.get(format!("/posts/{}", post.slug))
+        .await
+        .assert_inertia()
+        .missing("post.body")
+        .satisfies("post.body_html", |html: String| {
+            html.contains("<h2>Getting started</h2>")
+                && html.contains("<strong>bold</strong>")
+                && html.contains("<pre><code class=\"language-rust\">fn main() {}")
+                && html.contains("<table>")
+                && !html.contains("## Getting started")
+                && !html.contains("<script>")
+        });
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn cover_images_appear_on_the_list_and_the_post(app: Application) -> laravel::Result<()> {
+    let post = create!(Post::factory().published() { cover_image: "/images/hello/cover.png" }).await?;
+
+    app.get("/")
+        .await
+        .assert_inertia()
+        .equals("posts.0.cover_image", "/images/hello/cover.png");
+
+    app.get(format!("/posts/{}", post.slug))
+        .await
+        .assert_inertia()
+        .equals("post.cover_image", "/images/hello/cover.png");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn dates_are_shown_the_way_the_blog_writes_them(app: Application) -> laravel::Result<()> {
+    let published_at: laravel::time::Timestamp = "2025-12-28T00:00:00Z".parse()?;
+    let post = create!(Post::factory().published() { published_at }).await?;
+
+    app.get("/")
+        .await
+        .assert_inertia()
+        .equals("posts.0.published_on", "December 28, 2025");
+
+    app.get(format!("/posts/{}", post.slug))
+        .await
+        .assert_inertia()
+        .equals("post.published_on", "December 28, 2025");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_home_page_lists_posts_newest_first(app: Application) -> laravel::Result<()> {
+    let older: laravel::time::Timestamp = "2019-05-01T00:00:00Z".parse()?;
+    let newer: laravel::time::Timestamp = "2026-11-30T00:00:00Z".parse()?;
+    create!(Post::factory().published() { title: "Older", published_at: older }).await?;
+    create!(Post::factory().published() { title: "Newer", published_at: newer }).await?;
+
+    app.get("/")
+        .await
+        .assert_inertia()
+        .equals("posts.0.title", "Newer")
+        .equals("posts.1.title", "Older");
+
+    Ok(())
+}

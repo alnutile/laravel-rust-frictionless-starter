@@ -1,5 +1,6 @@
-use app::models::{Post, PostStatus, User};
+use app::models::{Post, User};
 use app::seeders;
+use laravel::model::create;
 use laravel::testing::prelude::*;
 
 fn app_with_demo_password() -> Application {
@@ -9,20 +10,12 @@ fn app_with_demo_password() -> Application {
 }
 
 #[laravel::test(app = app_with_demo_password)]
-async fn the_demo_seeder_creates_a_login_posts_and_an_ai_draft(app: Application) -> laravel::Result<()> {
+async fn the_demo_seeder_creates_a_working_login(app: Application) -> laravel::Result<()> {
     app.seed(seeders::demo).await;
 
     let author = User::first_where(User::email.eq("demo@example.com"))
         .await?
         .expect("demo user");
-    let published = Post::query().filter(Post::is_published()).count().await?;
-    let drafts = Post::query()
-        .filter(Post::status.eq(PostStatus::Draft) & Post::ready_for_ai.eq(true))
-        .count()
-        .await?;
-
-    assert_eq!(published, 3);
-    assert_eq!(drafts, 1);
 
     app.post("/login")
         .form([("email", author.email.as_str()), ("password", "secret-demo")])
@@ -33,11 +26,20 @@ async fn the_demo_seeder_creates_a_login_posts_and_an_ai_draft(app: Application)
 }
 
 #[laravel::test(app = app_with_demo_password)]
-async fn the_demo_seeder_can_run_twice(_app: Application) -> laravel::Result<()> {
+async fn the_demo_seeder_retires_the_placeholder_posts(_app: Application) -> laravel::Result<()> {
+    seeders::demo().await?;
+    let author = User::first_where(User::email.eq("demo@example.com"))
+        .await?
+        .expect("demo user");
+    create!(Post::factory() { user: &author, title: "Tests are the contract" }).await?;
+    create!(Post::factory() { user: &author, title: "Queues keep requests fast" }).await?;
+    create!(Post::factory() { user: &author, title: "A real post" }).await?;
+
     seeders::demo().await?;
     seeders::demo().await?;
 
-    assert_eq!(Post::query().count().await?, 4);
+    assert_eq!(Post::query().count().await?, 1);
+    assert_eq!(User::query().count().await?, 1);
 
     Ok(())
 }
