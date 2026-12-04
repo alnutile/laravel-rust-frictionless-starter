@@ -1,34 +1,101 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Rust Frictionless Starter
 
-## About Laravel
+A [Laravel for Rust](https://laravel.com/rust/docs) starter template that teaches a way of working, not a vendor. The demo app is a small CMS. Its purpose is to show the habits that make shipping safe:
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+- **Tests for every behaviour.** HTTP feature tests, plus direct tests for jobs and scheduled work.
+- **CI on every pull request.** Formatting, lint, tests against real Postgres, the frontend build, and the production Docker image.
+- **Branch, pull request, green CI, merge, deploy.** Nothing is pushed to `main` directly, and merging to `main` deploys.
+- **Zero-downtime migrations.** Migrations are forward-only and follow an expand/contract discipline. They run as a separate release step.
+- **Queues and a scheduler.** Slow work runs on a worker, and recurring work runs on a schedule. Both are tested without running the worker or the scheduler.
+- **Dynamic UI** with Inertia v3, React, TypeScript, and Tailwind v4.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+It is the Laravel Rust counterpart to the `supabse-vibecoding-starter`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Rule hierarchy
 
-## Learning Laravel
+When instructions disagree, this order decides:
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+1. **The Laravel for Rust docs** for the installed version. They ship inside the crate, and `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh` prints their path. The web version is at https://laravel.com/rust/docs.
+2. **The shipped agent skills** in `.agents/skills/` and the conventions in `AGENTS.md`.
+3. **This repository's docs** (`docs/principles/`, `DEPLOY.md`).
+4. Any task brief.
 
-## Code of Conduct
+Never guess a Laravel for Rust API from Laravel PHP or another Rust framework. If the framework can't do something, do the closest thing the docs support and record the gap in [`docs/principles/framework-gaps.md`](docs/principles/framework-gaps.md).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## What the demo does
 
-## Security Vulnerabilities
+| Area | Where |
+| --- | --- |
+| Public home page with published posts and a tag filter (`/?tag=rust`) | `src/http/handlers/posts.rs`, `resources/js/pages/Posts/` |
+| Post pages by slug (`/posts/{slug}`). Drafts return 404 to everyone except their author | `PostPolicy::view` in `src/models/post.rs` |
+| Log in and out (throttled) | `src/http/handlers/sessions.rs` |
+| Authors create, edit, publish, unpublish, and delete **only their own** posts | `src/http/handlers/dashboard/`, `PostPolicy` |
+| `AiClient` trait with a deterministic `FakeAiClient` (no API key needed) | `src/services/ai.rs` |
+| `TagContentJob` runs when a post is saved without tags; `ExpandDraftJob` writes a draft's body | `src/jobs/mod.rs` |
+| `sweep_ai_work` runs every five minutes: expands drafts marked *ready for AI* and tags untagged published posts | `src/console/mod.rs` |
+| Idempotent demo seeder | `database/seeders/mod.rs` |
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+To switch to a real AI provider, change one config value: set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`. The Anthropic client in `src/services/ai.rs` is a stub that returns an error until it is implemented.
+
+## Principles
+
+- [Tests](docs/principles/tests.md)
+- [CI/CD](docs/principles/ci-cd.md)
+- [Zero-downtime migrations](docs/principles/migrations-zero-downtime.md), including a runbook for your own host
+- [Framework gaps](docs/principles/framework-gaps.md) found while building this starter on the beta
+
+## Getting started
+
+Requirements: Rust (see `rust-version` in `Cargo.toml`), Node 22.18 or newer, and PostgreSQL. The test suite gives every test its own copy of a real Postgres database.
+
+```shell
+cp .env.example .env
+cargo run -- key:generate
+
+# Postgres must be running at DATABASE_URL (default postgres://postgres@127.0.0.1/laravel)
+npm ci
+cargo run -- migrate
+DEMO_PASSWORD=choose-one cargo run -- db:seed
+
+npm run dev        # web server, queue worker, and Vite, with auto-reload
+cargo run -- schedule:work   # in another terminal, to run the scheduler locally
+```
+
+Then open http://localhost:8000.
+
+Day-to-day commands:
+
+```shell
+cargo test                              # the whole suite (needs Postgres)
+cargo clippy --all-targets -- -D warnings
+cargo fmt
+npm run types:check && npm run check && npm run build
+```
+
+## Demo
+
+The live demo runs on Railway (see [DEPLOY.md](DEPLOY.md)). The seeder creates one login:
+
+| Email | Password |
+| --- | --- |
+| `demo@example.com` | `frictionless-demo` |
+
+**This is a demo password and is public.** Change `DEMO_PASSWORD` and re-seed, or delete the user, before you put anything real in an environment built from this template.
+
+Things to try after logging in:
+
+1. Open **My posts**. The draft *Queues keep requests fast* is marked *ready for AI*, and the scheduled sweep expands its body within five minutes. **Expand with AI** on any draft queues the job immediately.
+2. Create a post and leave **Tags** empty. `TagContentJob` tags it from its content.
+3. Publish and unpublish a post, then view the home page as a guest. Drafts never appear there.
+
+## Using this as a template
+
+On GitHub, click **Use this template**. Then:
+
+1. Rename the package in `Cargo.toml`. Keep `[lib] name = "app"`.
+2. Create your Railway project by following [DEPLOY.md](DEPLOY.md).
+3. Protect `main`: require the CI checks and a pull request.
 
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT.
