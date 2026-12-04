@@ -4,7 +4,7 @@ The app runs on Railway as **three services built from one `Dockerfile`**, plus 
 
 | Service | Start command | Pre-deploy (release step) | Health check | Restart policy |
 | --- | --- | --- | --- | --- |
-| `web` | `./app` | `./app migrate --force` | `GET /up` (120s) | On failure (5 retries) |
+| `web` | `./app` | `./app migrate --force` (demo deployment: `sh -c "./app migrate --force && ./app db:seed demo --force"`) | `GET /up` (120s) | On failure (5 retries) |
 | `worker` | `./app queue:work` | — | — | Always |
 | `scheduler` | `./app schedule:work` | — | — | Always |
 | `Postgres` | Railway template | — | — | — |
@@ -92,11 +92,21 @@ Repeat for `worker` and `scheduler`.
 
 ### Seed the demo content
 
-The demo seeder is idempotent, so it is safe to run more than once. Run it from the `web` service:
+The demo seeder (`database/seeders/mod.rs`) is idempotent: it uses `first_or_create` and skips posts that already exist. In the **demo deployment only**, it runs in `web`'s pre-deploy step after migrations:
+
+```text
+sh -c "./app migrate --force && ./app db:seed demo --force"
+```
+
+Railway runs the pre-deploy command without a shell, so chaining commands needs `sh -c`. A real app built from this template should keep only `./app migrate --force` and drop `DEMO_PASSWORD`.
+
+To seed once by hand instead, register an SSH key with Railway (`railway ssh keys github`) and run:
 
 ```shell
-railway ssh --service web -- ./app db:seed --force
+railway ssh --service web -- ./app db:seed demo --force
 ```
+
+Note that **Redeploy** in Railway reuses the previous deployment's settings. A changed start or pre-deploy command takes effect only on the next fresh deploy, such as a merge to `main` or `railway up`.
 
 ## Demo login
 
