@@ -11,7 +11,7 @@ export default function TagList({ tags }: { tags: Tag[] }) {
         <ul className="flex flex-wrap gap-2" aria-label="Tags">
             {tags.map((tag) => (
                 <li key={tag.id}>
-                    <Link href={`/?tag=${tag.slug}`} className="tag">
+                    <Link href={`/tags/${tag.slug}`} className="tag">
                         {tag.name}
                     </Link>
                 </li>

@@ -71,6 +71,8 @@ railway variable set APP_ENV=production APP_DEBUG=false ... --service web --skip
 
 `APP_URL` matters: in production, Laravel answers only requests for the `APP_URL` host and returns `400` for any other `Host`. `/up` runs before that check, so Railway's health check passes regardless.
 
+The app also serves the hosts listed in `trust_hosts` in `src/app.rs`. That list replaces the `APP_URL` default, so a new custom domain needs an entry there before it will answer. The canonical host is `https://chat.dailyai.studio`. `dailyai.studio` and `www.dailyai.studio` 301-redirect to it (see the `domain` groups in `src/routes/web.rs`), and the Railway URL keeps working.
+
 ### Service settings
 
 Set these in the dashboard (**Service → Settings**) or through Railway's GraphQL API (`serviceInstanceUpdate`):

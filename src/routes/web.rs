@@ -3,12 +3,33 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::dashboard::{post_expansions, post_publications};
+use crate::http::handlers::feeds::{journal, llms, llms_full, rss, sitemaps};
 use crate::http::handlers::settings::passwords;
-use crate::http::handlers::{dashboard, posts, sessions, uploads};
+use crate::http::handlers::{dashboard, faqs, posts, sessions, tags, uploads};
 
 pub fn routes(route: &mut Router) {
+    for host in ["dailyai.studio", "www.dailyai.studio"] {
+        route.domain(host).group(|route| {
+            route.permanent_redirect("/", "https://chat.dailyai.studio/");
+            route.permanent_redirect("/{*path}", "https://chat.dailyai.studio/{*path}");
+        });
+    }
+
     route.get("/", posts::index);
-    route.get("/posts/{post:slug}", posts::show);
+    route.get("/posts/{post}", posts::show);
+    route.get("/tags/{tag:slug}", tags::show);
+    route.get("/faq", faqs::index);
+    route.inertia("/about", "About");
+    route.permanent_redirect("/journal", "/");
+    route.permanent_redirect("/styleguide", "/");
+
+    route.get("/rss.xml", rss::index);
+    route.get("/llms.txt", llms::index);
+    route.get("/llms-full.txt", llms_full::index);
+    route.get("/journal.md", journal::index);
+    route.get("/sitemap-index.xml", sitemaps::index);
+    route.get("/sitemap-0.xml", sitemaps::show);
+    route.permanent_redirect("/sitemap.xml", "/sitemap-index.xml");
     route.get("/uploads/{file}", uploads::show);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {

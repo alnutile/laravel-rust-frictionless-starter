@@ -4,7 +4,9 @@ use laravel::model::{create, update};
 use laravel::time::{Timestamp, civil};
 use serde::Deserialize;
 
-use crate::models::{Post, PostStatus, Tag, User};
+use laravel::db::Json;
+
+use crate::models::{Faq, Post, PostStatus, Tag, User};
 
 #[derive(Debug, Default, PartialEq)]
 pub struct ImportSummary {
@@ -23,6 +25,8 @@ struct Frontmatter {
     tags: Vec<String>,
     #[serde(default)]
     draft: bool,
+    #[serde(default)]
+    faq: Vec<Faq>,
 }
 
 struct Entry {
@@ -84,6 +88,7 @@ async fn save(mut post: Post, author: &User, entry: Entry) -> laravel::Result<()
         excerpt: frontmatter.excerpt,
         body: Some(body),
         cover_image: frontmatter.image,
+        faq: Json(frontmatter.faq),
         status,
         published_at: Some(published_at),
     })

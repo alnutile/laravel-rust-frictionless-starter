@@ -95,15 +95,56 @@ pub async fn index(Query(filters): Query<PostFilters>) -> laravel::Result<Page> 
     Ok(inertia::render("Posts/Index", props! { posts, tags, filters }))
 }
 
-pub async fn show(auth: Auth<User>, mut post: Post) -> laravel::Result<Page> {
+pub async fn show(auth: Auth<User>, Params(slug): Params<String>) -> laravel::Result<Response> {
+    let (slug, wants_markdown) = match slug.strip_suffix(".md") {
+        Some(slug) => (slug.to_owned(), true),
+        None => (slug, false),
+    };
+
+    let mut post = Post::query().filter(Post::slug.eq(&slug)).first_or_fail().await?;
     auth.authorize(PostPolicy::view, &post).await?;
 
     post.load((Post::user, Post::tags)).await?;
 
+    if wants_markdown {
+        return Ok(markdown(&post).with_headers([
+            ("content-type", "text/markdown; charset=utf-8"),
+            ("cache-control", "public, max-age=3600"),
+        ]));
+    }
+
     let is_draft = !post.is_live();
     let post = PublicPost::from(post);
 
-    Ok(inertia::render("Posts/Show", props! { post, isDraft => is_draft }))
+    Ok(inertia::render("Posts/Show", props! { post, isDraft => is_draft }).into_response())
+}
+
+/// The clean-markdown twin the old blog served at `/posts/<slug>.md` for AI crawlers...
+pub fn markdown(post: &Post) -> String {
+    let mut lines = vec![format!("# {}", post.title), String::new()];
+
+    if let Some(excerpt) = &post.excerpt {
+        lines.extend([format!("> {excerpt}"), String::new()]);
+    }
+
+    lines.push(format!("URL: {}", laravel::url::to(&format!("/posts/{}", post.slug))));
+
+    if let Some(published_at) = post.published_at {
+        lines.push(format!("Date: {}", published_at.format("%Y-%m-%d")));
+    }
+
+    if !post.tags.is_empty() {
+        let tags: Vec<&str> = post.tags.iter().map(|tag| tag.name.as_str()).collect();
+        lines.push(format!("Tags: {}", tags.join(", ")));
+    }
+
+    lines.extend([
+        String::new(),
+        post.body.as_deref().unwrap_or_default().trim().to_owned(),
+        String::new(),
+    ]);
+
+    lines.join("\n")
 }
 
 /// Matches the live blog's "December 28, 2025" dates...

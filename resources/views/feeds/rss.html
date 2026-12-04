@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+<title>DailyAi - Alfred Nutile</title>
+<description>Blog posts about how you can start using AI today.</description>
+<link>{{ site }}</link>
+<language>en-us</language>
+{%- for item in items %}
+<item><title>{{ item.title }}</title><link>{{ item.link }}</link><guid isPermaLink="true">{{ item.link }}</guid>{% if item.description %}<description>{{ item.description }}</description>{% endif %}{% if item.published %}<pubDate>{{ item.published }}</pubDate>{% endif %}</item>
+{%- endfor %}
+</channel>
+</rss>

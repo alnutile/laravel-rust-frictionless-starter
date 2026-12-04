@@ -36,6 +36,9 @@ async fn it_imports_posts_with_their_frontmatter(app: Application) -> laravel::R
         Some("/images/agents-what-why-how/cover.png")
     );
     assert_eq!(post.user_id, author.id);
+    assert_eq!(post.faq.len(), 1);
+    assert_eq!(post.faq[0].question, "What is an agent?");
+    assert_eq!(post.faq[0].answer, "A loop that calls tools.");
     assert_eq!(post.status, PostStatus::Published);
     assert_eq!(
         post.published_at.expect("published_at").to_string(),
