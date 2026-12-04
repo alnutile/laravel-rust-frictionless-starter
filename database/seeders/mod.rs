@@ -1,7 +1,6 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::actions::blog::AUTHOR_EMAIL;
 use crate::config::services::Demo;
 use crate::models::{Post, User};
 
@@ -24,7 +23,7 @@ pub async fn demo() -> laravel::Result<()> {
     };
 
     let author = User::first_or_create(
-        User::email.eq(AUTHOR_EMAIL),
+        User::email.eq(User::DEMO_EMAIL),
         create!(User {
             name: "Demo Author",
             password,

@@ -10,16 +10,18 @@ interface Props {
         slug: string;
         excerpt: string | null;
         body: string | null;
+        cover_image: string | null;
         status: 'draft' | 'published';
         ready_for_ai: boolean;
         ai_tagged_at: string | null;
     };
     tags: string;
+    uploads_enabled: boolean;
 }
 
 const secondary = 'rounded-md border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-100';
 
-export default function Edit({ post, tags }: Props) {
+export default function Edit({ post, tags, uploads_enabled }: Props) {
     const isDraft = post.status === 'draft';
     const publication = `/dashboard/posts/${post.id}/publication`;
 
@@ -56,7 +58,7 @@ export default function Edit({ post, tags }: Props) {
             >
                 {({ errors, processing }) => (
                     <>
-                        <PostFields errors={errors} post={post} tags={tags} />
+                        <PostFields errors={errors} post={post} tags={tags} uploadsEnabled={uploads_enabled} />
                         <div className="flex items-center justify-between">
                             <button
                                 type="submit"

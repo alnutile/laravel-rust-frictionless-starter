@@ -1,5 +1,6 @@
 mod blog_import;
 mod inspire;
+mod owner_create;
 
 use laravel::schedule::{self, Schedule};
 use laravel::time::ToSpan;

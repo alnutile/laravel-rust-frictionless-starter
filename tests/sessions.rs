@@ -77,3 +77,20 @@ async fn the_logged_in_user_is_shared_with_every_page(app: Application) -> larav
 
     Ok(())
 }
+
+#[laravel::test]
+async fn there_is_no_way_to_sign_up(app: Application) {
+    for path in ["/register", "/signup", "/sign-up"] {
+        app.get(path).await.assert_not_found();
+        app.post(path)
+            .form([
+                ("name", "Mallory"),
+                ("email", "mallory@example.com"),
+                ("password", "password"),
+            ])
+            .await
+            .assert_not_found();
+    }
+
+    app.assert_database_empty("users").await;
+}

@@ -3,7 +3,7 @@ import { Form, Head } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
 import PostFields from '../../../components/PostFields';
 
-export default function Create() {
+export default function Create({ uploads_enabled }: { uploads_enabled: boolean }) {
     return (
         <AppLayout>
             <Head title="New post" />
@@ -11,7 +11,7 @@ export default function Create() {
             <Form action="/dashboard/posts" method="post" className="flex flex-col gap-4">
                 {({ errors, processing }) => (
                     <>
-                        <PostFields errors={errors} />
+                        <PostFields errors={errors} uploadsEnabled={uploads_enabled} />
                         <button
                             type="submit"
                             disabled={processing}

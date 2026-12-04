@@ -5,8 +5,8 @@ use laravel::testing::prelude::*;
 
 const CHECKOUT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/blog");
 
-async fn demo_author() -> laravel::Result<User> {
-    create!(User::factory() { email: "demo@example.com" }).await
+async fn owner() -> laravel::Result<User> {
+    create!(User::factory() { email: User::OWNER_EMAIL }).await
 }
 
 async fn tag_names(post: &Post) -> laravel::Result<Vec<String>> {
@@ -18,7 +18,7 @@ async fn tag_names(post: &Post) -> laravel::Result<Vec<String>> {
 
 #[laravel::test]
 async fn it_imports_posts_with_their_frontmatter(app: Application) -> laravel::Result<()> {
-    let author = demo_author().await?;
+    let author = owner().await?;
 
     app.command_args(["blog:import", CHECKOUT])
         .await
@@ -55,7 +55,7 @@ async fn it_imports_posts_with_their_frontmatter(app: Application) -> laravel::R
 
 #[laravel::test]
 async fn it_keeps_quoted_titles_and_tags(app: Application) -> laravel::Result<()> {
-    demo_author().await?;
+    owner().await?;
 
     app.command_args(["blog:import", CHECKOUT]).await.assert_successful();
 
@@ -75,7 +75,7 @@ async fn it_keeps_quoted_titles_and_tags(app: Application) -> laravel::Result<()
 
 #[laravel::test]
 async fn draft_posts_import_as_drafts(app: Application) -> laravel::Result<()> {
-    demo_author().await?;
+    owner().await?;
 
     app.command_args(["blog:import", CHECKOUT]).await.assert_successful();
 
@@ -95,7 +95,7 @@ async fn draft_posts_import_as_drafts(app: Application) -> laravel::Result<()> {
 
 #[laravel::test]
 async fn importing_twice_updates_instead_of_duplicating(app: Application) -> laravel::Result<()> {
-    demo_author().await?;
+    owner().await?;
 
     app.command_args(["blog:import", CHECKOUT]).await.assert_successful();
 
@@ -132,7 +132,7 @@ fn app_with_blog_source() -> Application {
 
 #[laravel::test(app = app_with_blog_source)]
 async fn the_checkout_path_defaults_to_the_blog_source_setting(app: Application) -> laravel::Result<()> {
-    demo_author().await?;
+    owner().await?;
 
     app.command("blog:import").await.assert_successful();
 
@@ -142,7 +142,9 @@ async fn the_checkout_path_defaults_to_the_blog_source_setting(app: Application)
 }
 
 #[laravel::test]
-async fn the_import_needs_the_demo_author(app: Application) -> laravel::Result<()> {
+async fn the_import_needs_the_owner_account(app: Application) -> laravel::Result<()> {
+    create!(User::factory() { email: User::DEMO_EMAIL }).await?;
+
     app.command_args(["blog:import", CHECKOUT]).await.assert_failed();
 
     assert_eq!(Post::query().count().await?, 0);
@@ -152,7 +154,7 @@ async fn the_import_needs_the_demo_author(app: Application) -> laravel::Result<(
 
 #[laravel::test]
 async fn the_ai_sweep_leaves_imported_posts_alone(app: Application) -> laravel::Result<()> {
-    demo_author().await?;
+    owner().await?;
     app.command_args(["blog:import", CHECKOUT]).await.assert_successful();
     let queue = queue::fake();
 
