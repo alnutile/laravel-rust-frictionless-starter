@@ -19,3 +19,9 @@ pub struct Demo {
     #[env("DEMO_PASSWORD")]
     pub password: Option<String>,
 }
+
+#[derive(Debug, Clone, Section)]
+pub struct Blog {
+    #[env("BLOG_SOURCE_PATH")]
+    pub source_path: Option<String>,
+}

@@ -1,3 +1,4 @@
+mod blog_import;
 mod inspire;
 
 use laravel::schedule::{self, Schedule};

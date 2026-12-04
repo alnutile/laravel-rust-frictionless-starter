@@ -84,9 +84,20 @@ The live demo runs on Railway (see [DEPLOY.md](DEPLOY.md)). The seeder creates o
 
 Things to try after logging in:
 
-1. Open **My posts**. The draft *Queues keep requests fast* is marked *ready for AI*, and the scheduled sweep expands its body within five minutes. **Expand with AI** on any draft queues the job immediately.
+1. Open **My posts**. Create a draft, tick *ready for AI*, and the scheduled sweep expands its body within five minutes. **Expand with AI** on any draft queues the job immediately.
 2. Create a post and leave **Tags** empty. `TagContentJob` tags it from its content.
 3. Publish and unpublish a post, then view the home page as a guest. Drafts never appear there.
+
+## The blog content
+
+The public site serves the DailyAI blog imported from [astro-and-zapier-chat](https://github.com/alnutile/astro-and-zapier-chat). `blog:import` reads a local checkout and upserts every post by its filename slug, so the URLs match chat.dailyai.studio and re-running it is safe:
+
+```shell
+git clone --depth 1 https://github.com/alnutile/astro-and-zapier-chat /tmp/blog
+laravel blog:import /tmp/blog        # or set BLOG_SOURCE_PATH and run `laravel blog:import`
+```
+
+Posts belong to `demo@example.com`, so run `db:seed demo` first. Bodies are stored as raw markdown and rendered to HTML on the server with the `markdown` crate (raw HTML in a body is escaped). The source repo's `public/images` tree lives in `public/images`, so cover and body images resolve at `/images/...`. Imported posts are marked as already AI-tagged, so the scheduled sweep never re-tags real posts.
 
 ## Using this as a template
 

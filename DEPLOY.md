@@ -116,6 +116,22 @@ Note that **Redeploy** in Railway reuses the previous deployment's settings. A c
 
 **This is a clearly labelled, public demo password.** It exists only because this deployment is a demo. In any real environment, set a different `DEMO_PASSWORD` before seeding, or don't run the demo seeder.
 
+## Importing the blog into production
+
+The importer needs only a local checkout; production never fetches GitHub. The Postgres service has no public proxy, so the posts are streamed into the running `web` container over `railway ssh` and imported there:
+
+```shell
+git clone --depth 1 https://github.com/alnutile/astro-and-zapier-chat /tmp/blog
+tar -czf /tmp/blog-posts.tgz -C /tmp/blog src/content/posts
+
+# One-time: register a key (`railway ssh keys add`) and accept the host key...
+railway ssh config --service web --path /tmp/railway-ssh
+ssh -F /tmp/railway-ssh -o StrictHostKeyChecking=accept-new railway-web \
+  'rm -rf /tmp/blog && mkdir -p /tmp/blog && tar -xz -C /tmp/blog && ./app blog:import /tmp/blog' < /tmp/blog-posts.tgz
+```
+
+It upserts by slug, so re-running it after new posts land in the source repo is safe. Images aren't part of the import: they ship in the Docker image from `public/images`.
+
 ## Day-to-day
 
 - **Deploy:** merge a green pull request to `main`.
