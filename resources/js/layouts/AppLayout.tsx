@@ -24,6 +24,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 <Link href="/dashboard/posts" className="nav-link">
                                     My posts
                                 </Link>
+                                <Link href="/settings/password" className="nav-link">
+                                    Password
+                                </Link>
                                 <Link href="/logout" method="post" as="button" className="nav-link cursor-pointer">
                                     Log out
                                 </Link>

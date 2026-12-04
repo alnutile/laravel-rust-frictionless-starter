@@ -25,3 +25,18 @@ pub struct Blog {
     #[env("BLOG_SOURCE_PATH")]
     pub source_path: Option<String>,
 }
+
+#[derive(Debug, Clone, Section)]
+pub struct Uploads {
+    #[env("AWS_BUCKET")]
+    pub bucket: Option<String>,
+}
+
+impl Uploads {
+    pub const DISK: &str = "s3";
+
+    /// Railway's disk is wiped on every deploy, so uploads stay off until a bucket is configured...
+    pub fn is_enabled(&self) -> bool {
+        self.bucket.as_deref().is_some_and(|bucket| !bucket.trim().is_empty())
+    }
+}

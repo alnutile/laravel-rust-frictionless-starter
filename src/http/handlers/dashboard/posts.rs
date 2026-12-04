@@ -3,6 +3,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 
 use crate::actions;
+use crate::http::handlers::uploads;
 use crate::models::{Post, PostPolicy, User};
 
 #[laravel::input(fills = Post)]
@@ -14,6 +15,8 @@ pub struct PostForm {
     pub excerpt: Option<String>,
     #[validate(max_length(50000))]
     pub body: Option<String>,
+    #[validate(max_length(2048))]
+    pub cover_image: Option<String>,
     #[serde(default)]
     pub ready_for_ai: bool,
     #[fill(skip)]
@@ -35,7 +38,10 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 }
 
 pub async fn create() -> Page {
-    inertia::render("Dashboard/Posts/Create", props! {})
+    inertia::render(
+        "Dashboard/Posts/Create",
+        props! { uploads_enabled => uploads::is_enabled() },
+    )
 }
 
 pub async fn store(
@@ -63,7 +69,10 @@ pub async fn edit(Authenticated(user): Authenticated<User>, mut post: Post) -> l
         .collect::<Vec<_>>()
         .join(", ");
 
-    Ok(inertia::render("Dashboard/Posts/Edit", props! { post, tags }))
+    Ok(inertia::render(
+        "Dashboard/Posts/Edit",
+        props! { post, tags, uploads_enabled => uploads::is_enabled() },
+    ))
 }
 
 pub async fn update(

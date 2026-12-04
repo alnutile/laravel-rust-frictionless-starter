@@ -82,6 +82,8 @@ The live demo runs on Railway (see [DEPLOY.md](DEPLOY.md)). The seeder creates o
 
 **This is a demo password and is public.** Change `DEMO_PASSWORD` and re-seed, or delete the user, before you put anything real in an environment built from this template.
 
+There is no sign-up page, and there never will be. Accounts exist only when the demo seeder or `owner:create` makes them. `owner:create` creates the owner's account (`alfrednutile@gmail.com`) with a random temporary password, which it prints once. It then moves every post the demo author owns to that account. Re-running it is safe because it never resets an existing password. Signed-in users change their password under **Password** (`/settings/password`).
+
 Things to try after logging in:
 
 1. Open **My posts**. Create a draft, tick *ready for AI*, and the scheduled sweep expands its body within five minutes. **Expand with AI** on any draft queues the job immediately.
@@ -97,7 +99,13 @@ git clone --depth 1 https://github.com/alnutile/astro-and-zapier-chat /tmp/blog
 laravel blog:import /tmp/blog        # or set BLOG_SOURCE_PATH and run `laravel blog:import`
 ```
 
-Posts belong to `demo@example.com`, so run `db:seed demo` first. Bodies are stored as raw markdown and rendered to HTML on the server with the `markdown` crate (raw HTML in a body is escaped). The source repo's `public/images` tree lives in `public/images`, so cover and body images resolve at `/images/...`. Imported posts are marked as already AI-tagged, so the scheduled sweep never re-tags real posts.
+Posts belong to the owner account, so run `owner:create` first. Bodies are stored as raw markdown and rendered to HTML on the server with the `markdown` crate (raw HTML in a body is escaped). The source repo's `public/images` tree lives in `public/images`, so cover and body images resolve at `/images/...`. Imported posts are marked as already AI-tagged, so the scheduled sweep never re-tags real posts.
+
+## Image uploads
+
+The post editor has an **Upload cover** button, which sets `cover_image`, and an **Insert image** button, which drops `![](url)` into the body at the cursor. Both buttons post to `POST /dashboard/uploads`. That route requires a signed-in user and accepts only JPEG, PNG, GIF, or WebP files of 5 MB or less. It checks the file's contents, not its name. Files go to the framework's `s3` disk under `uploads/` and are served publicly at `/uploads/<file>` by the app, so the bucket itself can stay private.
+
+Railway's container disk is wiped on every deploy, so nothing is written to local disk. Until `AWS_BUCKET` is set, uploads are off: the editor shows a notice, and the upload route answers `422` with "Uploads are off until a storage bucket is configured." Tests use `storage::fake("s3")`.
 
 ## Using this as a template
 

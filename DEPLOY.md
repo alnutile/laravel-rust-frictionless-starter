@@ -116,6 +116,36 @@ Note that **Redeploy** in Railway reuses the previous deployment's settings. A c
 
 **This is a clearly labelled, public demo password.** It exists only because this deployment is a demo. In any real environment, set a different `DEMO_PASSWORD` before seeding, or don't run the demo seeder.
 
+## Owner account
+
+There is no public sign-up. Create the owner's account once, after the demo seeder has run:
+
+```shell
+railway ssh --service web -- ./app owner:create
+```
+
+It prints a temporary password **once**. Keep it out of git, and change it at `/settings/password` after logging in. The command also moves every post owned by `demo@example.com` to the owner. Re-running it never resets the password, so it's safe. `blog:import` assigns posts to the owner, so run `owner:create` before the first import.
+
+## Image storage
+
+Uploads go to the framework's built-in `s3` disk, which it configures from these variables on **`web`**:
+
+| Variable | Value |
+| --- | --- |
+| `AWS_BUCKET` | Bucket name. Uploads stay off while this is empty. |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | The bucket's S3 credentials |
+| `AWS_ENDPOINT` | The S3 endpoint for a non-AWS provider, such as Railway Buckets, Cloudflare R2, or MinIO |
+| `AWS_DEFAULT_REGION` | The provider's region (defaults to `us-east-1`) |
+| `AWS_USE_PATH_STYLE_ENDPOINT` | `true` only if the provider needs path-style URLs (MinIO does) |
+
+The app serves the files itself at `/uploads/<file>`, so the bucket can stay private and `AWS_URL` isn't needed. To use a Railway bucket:
+
+```shell
+railway bucket create dailyai-uploads --region iad
+railway bucket credentials --bucket dailyai-uploads --json   # bucket name, endpoint, region, keys
+railway variable set AWS_BUCKET=... AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=... AWS_ENDPOINT=... AWS_DEFAULT_REGION=... --service web
+```
+
 ## Importing the blog into production
 
 The importer needs only a local checkout; production never fetches GitHub. The Postgres service has no public proxy, so the posts are streamed into the running `web` container over `railway ssh` and imported there:

@@ -18,6 +18,11 @@ pub struct User {
     pub updated_at: Timestamp,
 }
 
+impl User {
+    pub const OWNER_EMAIL: &str = "alfrednutile@gmail.com";
+    pub const DEMO_EMAIL: &str = "demo@example.com";
+}
+
 #[factory(User)]
 pub struct UserFactory;
 

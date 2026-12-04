@@ -6,8 +6,6 @@ use serde::Deserialize;
 
 use crate::models::{Post, PostStatus, Tag, User};
 
-pub const AUTHOR_EMAIL: &str = "demo@example.com";
-
 #[derive(Debug, Default, PartialEq)]
 pub struct ImportSummary {
     pub created: usize,
@@ -35,9 +33,9 @@ struct Entry {
 
 /// Upsert every post in an astro-and-zapier-chat checkout, keyed by the filename slug the live blog uses...
 pub async fn import(checkout: &Path) -> laravel::Result<ImportSummary> {
-    let author = User::first_where(User::email.eq(AUTHOR_EMAIL))
+    let author = User::first_where(User::email.eq(User::OWNER_EMAIL))
         .await?
-        .ok_or_else(|| laravel::Error::msg(format!("{AUTHOR_EMAIL} must exist; run `db:seed demo` first")))?;
+        .ok_or_else(|| laravel::Error::msg(format!("{} must exist; run `owner:create` first", User::OWNER_EMAIL)))?;
 
     let mut summary = ImportSummary::default();
 
