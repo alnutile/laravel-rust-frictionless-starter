@@ -27,6 +27,9 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
+            // Railway's edge proxy is the only way in, so trust whichever proxy calls us...
+            middleware.trust_proxies(["*"]);
+
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);

@@ -77,3 +77,20 @@ jobs:
 
             - name: Build assets
               run: npm run build
+
+    docker:
+        name: Docker image
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: docker/setup-buildx-action@v3
+
+            # The image Railway deploys must build before anything merges to main...
+            - name: Build production image
+              uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  push: false
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
