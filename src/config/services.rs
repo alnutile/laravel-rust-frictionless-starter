@@ -13,3 +13,9 @@ pub struct Ai {
     #[env("ANTHROPIC_API_KEY")]
     pub anthropic_key: Option<String>,
 }
+
+#[derive(Debug, Clone, Section)]
+pub struct Demo {
+    #[env("DEMO_PASSWORD")]
+    pub password: Option<String>,
+}
