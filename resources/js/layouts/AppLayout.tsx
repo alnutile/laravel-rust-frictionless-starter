@@ -56,7 +56,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 )}
                 {children}
             </main>
-            <footer className="mx-auto mt-12 max-w-4xl border-t border-stone-300 px-6 py-8 font-sans text-sm text-muted">
+            <footer className="mx-auto mt-12 max-w-4xl border-t border-stone-300 px-6 py-8 font-sans text-sm text-muted-foreground">
                 DailyAi — Alfred Nutile
             </footer>
         </div>

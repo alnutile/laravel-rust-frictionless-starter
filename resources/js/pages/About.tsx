@@ -15,7 +15,7 @@ export default function About() {
             <article className="mx-auto max-w-3xl">
                 <header className="mb-12 text-center">
                     <h1 className="mb-4 text-5xl">About</h1>
-                    <p className="text-xl text-muted">
+                    <p className="text-xl text-muted-foreground">
                         20+ years in software. Now I'm focused on AI for everyone else.
                     </p>
                 </header>

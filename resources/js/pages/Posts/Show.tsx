@@ -30,12 +30,12 @@ export default function Show({ post, isDraft }: Props) {
                         </p>
                     )}
                     {post.published_on && post.published_at && (
-                        <div className="mb-2 text-sm text-stone-500">
+                        <div className="mb-2 font-sans text-sm text-muted-foreground">
                             <time dateTime={post.published_at}>{post.published_on}</time>
                         </div>
                     )}
                     <h1 className="mb-6 text-5xl">{post.title}</h1>
-                    {post.excerpt && <p className="text-xl text-stone-500">{post.excerpt}</p>}
+                    {post.excerpt && <p className="text-xl text-muted-foreground">{post.excerpt}</p>}
                     <div className="mt-4">
                         <TagList tags={post.tags} />
                     </div>

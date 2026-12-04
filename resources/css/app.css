@@ -1,4 +1,8 @@
+@import '@ui-sdk/core/layer.css';
 @import 'tailwindcss';
+
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @source '../js';
 
@@ -6,7 +10,13 @@
 @source not '../../storage';
 @source not '../../target';
 
-/* Neo-brutalist editorial look of chat.dailyai.studio... */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * UI SDK theme (shadcn/laravel-starter-kits rust-react), mapped onto the
+ * neo-brutalist editorial look of chat.dailyai.studio: the blog's fonts and
+ * palette, ink borders, and square corners.
+ */
 @theme {
     --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -16,16 +26,136 @@
     --color-surface-low: #f6f3f2;
     --color-surface-container: #f0eded;
     --color-ink: #1c1b1b;
-    --color-muted: #59413c;
-    --color-primary: #aa3316;
     --color-primary-container: #cc4b2c;
     --color-secondary-container: #fea35e;
+
+    --radius-xl: var(--radius);
+    --radius-lg: var(--radius);
+    --radius-md: max(0px, calc(var(--radius) - 2px));
+    --radius-sm: max(0px, calc(var(--radius) - 4px));
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    --background: #fcf9f8;
+    --foreground: #1c1b1b;
+    --card: #f6f3f2;
+    --card-foreground: #1c1b1b;
+    --popover: #fcf9f8;
+    --popover-foreground: #1c1b1b;
+    --primary: #aa3316;
+    --primary-foreground: #ffffff;
+    --secondary: #fea35e;
+    --secondary-foreground: #1c1b1b;
+    --muted: #f0eded;
+    --muted-foreground: #59413c;
+    --accent: #f0eded;
+    --accent-foreground: #1c1b1b;
+    --destructive: #b42318;
+    --destructive-foreground: #b42318;
+    --border: #1c1b1b;
+    --input: #1c1b1b;
+    --ring: #aa3316;
+    --chart-1: #aa3316;
+    --chart-2: #fea35e;
+    --chart-3: #cc4b2c;
+    --chart-4: #59413c;
+    --chart-5: #1c1b1b;
+    --radius: 0rem;
+    --sidebar: #f6f3f2;
+    --sidebar-foreground: #1c1b1b;
+    --sidebar-primary: #aa3316;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f0eded;
+    --sidebar-accent-foreground: #1c1b1b;
+    --sidebar-border: #1c1b1b;
+    --sidebar-ring: #aa3316;
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.145 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.145 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.396 0.141 25.723);
+    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --border: oklch(0.269 0 0);
+    --input: oklch(0.269 0 0);
+    --ring: oklch(0.439 0 0);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(0.269 0 0);
+    --sidebar-ring: oklch(0.439 0 0);
 }
 
 @layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
     body {
-        background-color: var(--color-surface);
-        color: var(--color-ink);
+        @apply bg-background text-foreground;
         font-family: var(--font-serif);
         font-size: 18px;
         line-height: 1.6;
@@ -58,26 +188,6 @@
     .brutal-card:hover {
         transform: translate(-2px, -2px);
         box-shadow: 8px 8px 0 0 var(--color-ink);
-    }
-
-    .tag {
-        display: inline-flex;
-        align-items: center;
-        font-family: var(--font-sans);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        padding: 4px 10px;
-        border: 2px solid var(--color-ink);
-        background: var(--color-secondary-container);
-        color: var(--color-ink);
-    }
-
-    .tag:hover,
-    .tag--primary {
-        background: var(--color-primary);
-        color: #fff;
     }
 
     .nav-link {
@@ -197,7 +307,7 @@
         border-left: 4px solid var(--color-ink);
         padding-left: 1.5rem;
         font-style: italic;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     .post-body hr {
