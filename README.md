@@ -33,9 +33,13 @@ Never guess a Laravel for Rust API from Laravel PHP or another Rust framework. I
 | `AiClient` trait with a deterministic `FakeAiClient` (no API key needed) | `src/services/ai.rs` |
 | `TagContentJob` runs when a post is saved without tags; `ExpandDraftJob` writes a draft's body | `src/jobs/mod.rs` |
 | `sweep_ai_work` runs every five minutes: expands drafts marked *ready for AI* and tags untagged published posts | `src/console/mod.rs` |
+| *Updates* panel at the top of a post: an AI note on what has changed since it was published (`post_updates` table, latest note shown) | `ChangeNote` in `src/models/change_note.rs`, `GeneratePostUpdateJob`, `resources/js/pages/Posts/Show.tsx` |
+| `laravel updates:generate` queues a note for each published 2025/2026 post without one (`--dry-run` lists them) | `src/console/updates_generate.rs` |
 | Idempotent demo seeder | `database/seeders/mod.rs` |
 
-To switch to a real AI provider, change one config value: set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`. The Anthropic client in `src/services/ai.rs` is a stub that returns an error until it is implemented.
+To switch to a real AI provider, set `AI_PROVIDER=openrouter` and `OPENROUTER_API_KEY` (optionally `OPENROUTER_MODEL`, default `google/gemini-4-neon`) on both `web` and `worker`. `OpenRouterAiClient` in `src/services/ai.rs` calls OpenRouter's chat completions API. `AI_PROVIDER=anthropic` selects a stub that returns an error until it is implemented.
+
+`updates:generate` refuses to queue jobs while the fake provider is selected, because fake notes would show to readers and would also mark those posts as covered. Pass `--allow-fake` to override this locally.
 
 ## Principles
 

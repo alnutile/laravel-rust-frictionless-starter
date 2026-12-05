@@ -1,5 +1,7 @@
 import { Head } from '@inertiajs/react';
 
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
 import TagList from '../../components/TagList';
 import AppLayout from '../../layouts/AppLayout';
 import type { Tag } from '../../types';
@@ -14,6 +16,11 @@ interface Props {
         published_on: string | null;
         author: string;
         tags: Tag[];
+        latest_update: {
+            body_html: string;
+            generated_at: string;
+            generated_on: string;
+        } | null;
     };
     isDraft: boolean;
 }
@@ -23,6 +30,29 @@ export default function Show({ post, isDraft }: Props) {
         <AppLayout>
             <Head title={post.title}>{post.excerpt && <meta name="description" content={post.excerpt} />}</Head>
             <article>
+                {post.latest_update && (
+                    <Card
+                        role="region"
+                        aria-labelledby="post-updates-title"
+                        className="mx-auto mb-10 max-w-3xl gap-4"
+                        data-testid="post-updates"
+                    >
+                        <CardHeader>
+                            <CardTitle id="post-updates-title" className="text-lg uppercase tracking-wide">
+                                Updates —{' '}
+                                <time dateTime={post.latest_update.generated_at}>
+                                    {post.latest_update.generated_on}
+                                </time>
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div
+                                className="post-body text-base"
+                                dangerouslySetInnerHTML={{ __html: post.latest_update.body_html }}
+                            />
+                        </CardContent>
+                    </Card>
+                )}
                 <header className="mx-auto mb-10 max-w-3xl">
                     {isDraft && (
                         <p className="mb-6 border-2 border-ink bg-amber-50 px-4 py-2 font-sans text-sm text-amber-800">
