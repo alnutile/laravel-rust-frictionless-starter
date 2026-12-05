@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::Serialize;
 
-use crate::models::{Post, PostPolicy, Tag, User};
+use crate::models::{ChangeNote, Post, PostPolicy, Tag, User};
 
 #[laravel::query]
 #[derive(Serialize)]
@@ -51,12 +51,32 @@ pub struct PublicPost {
     pub published_on: Option<String>,
     pub author: String,
     pub tags: Vec<Tag>,
+    pub latest_update: Option<PublicUpdate>,
+}
+
+/// The newest "what has changed since this was written" note, shown above the post...
+#[derive(Serialize)]
+pub struct PublicUpdate {
+    pub body_html: String,
+    pub generated_at: Timestamp,
+    pub generated_on: String,
+}
+
+impl From<&ChangeNote> for PublicUpdate {
+    fn from(note: &ChangeNote) -> Self {
+        Self {
+            body_html: render_markdown(&note.body),
+            generated_at: note.created_at,
+            generated_on: note.created_at.format("%B %-d, %Y").to_string(),
+        }
+    }
 }
 
 impl From<Post> for PublicPost {
     fn from(post: Post) -> Self {
         Self {
             published_on: published_on(&post),
+            latest_update: post.latest_update.as_ref().map(PublicUpdate::from),
             body_html: render_markdown(post.body.as_deref().unwrap_or_default()),
             author: post.user.name.clone(),
             tags: post.tags.iter().cloned().collect(),
@@ -104,7 +124,7 @@ pub async fn show(auth: Auth<User>, Params(slug): Params<String>) -> laravel::Re
     let mut post = Post::query().filter(Post::slug.eq(&slug)).first_or_fail().await?;
     auth.authorize(PostPolicy::view, &post).await?;
 
-    post.load((Post::user, Post::tags)).await?;
+    post.load((Post::user, Post::tags, Post::latest_update)).await?;
 
     if wants_markdown {
         return Ok(markdown(&post).with_headers([

@@ -1,11 +1,13 @@
 use laravel::auth::{Access, policy};
 use laravel::db::{self, Condition};
-use laravel::model::{BelongsTo, BelongsToMany, Draft, Faker, Hooks, IntoCreate, create, factory, model};
+use laravel::model::{
+    BelongsTo, BelongsToMany, Draft, Faker, HasMany, HasOne, Hooks, IntoCreate, create, factory, model,
+};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Tag, User};
+use crate::models::{ChangeNote, Tag, User};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -44,6 +46,10 @@ pub struct Post {
     pub user: BelongsTo<User>,
     #[belongs_to_many]
     pub tags: BelongsToMany<Tag>,
+    #[has_many]
+    pub updates: HasMany<ChangeNote>,
+    #[has_one(latest_of_many)]
+    pub latest_update: HasOne<Option<ChangeNote>>,
 }
 
 impl Post {

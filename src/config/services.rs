@@ -12,6 +12,10 @@ pub struct Ai {
     pub provider: String,
     #[env("ANTHROPIC_API_KEY")]
     pub anthropic_key: Option<String>,
+    #[env("OPENROUTER_API_KEY")]
+    pub openrouter_key: Option<String>,
+    #[env("OPENROUTER_MODEL", default = "google/gemini-4-neon")]
+    pub openrouter_model: String,
 }
 
 #[derive(Debug, Clone, Section)]
